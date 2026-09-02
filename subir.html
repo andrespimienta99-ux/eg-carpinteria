@@ -84,7 +84,7 @@ h1{font-size:20px;font-weight:700;color:#f0ebe3;margin-bottom:6px}
 
 <script>
 var CLOUD='udjq36s9';
-var PRESET='eg_carpinteria_upload';
+var PRESET='eg_carpinteria';
 var PWD='eg2024';
 var files=[];
 
@@ -97,6 +97,7 @@ function doLogin(){
     sessionStorage.setItem('eg_auth','1');
     document.getElementById('loginBox').style.display='none';
     document.getElementById('uploadBox').style.display='block';
+    document.getElementById('okMsg').textContent='';
   } else {
     document.getElementById('loginErr').style.display='block';
     document.getElementById('pwdInput').value='';
@@ -106,6 +107,7 @@ function doLogout(){sessionStorage.removeItem('eg_auth');location.reload()}
 if(sessionStorage.getItem('eg_auth')){
   document.getElementById('loginBox').style.display='none';
   document.getElementById('uploadBox').style.display='block';
+  document.getElementById('okMsg').textContent='';
 }
 
 // FILE INPUT
@@ -155,6 +157,7 @@ async function doUpload(){
   document.getElementById('uploadBtn').disabled=true;
   document.getElementById('progressWrap').style.display='block';
   document.getElementById('okMsg').textContent='';
+  document.getElementById('okMsg').textContent='';
   var done=0;
   for(var i=0;i<valid.length;i++){
     var fd=new FormData();
@@ -179,7 +182,7 @@ async function doUpload(){
   document.getElementById('previewGrid').innerHTML='';
   files=[];updateBtn();
   var pl=done!==1?'s':'';
-  document.getElementById('okMsg').textContent='✓ '+done+' foto'+pl+' subida'+pl+' correctamente';
+  if(done>0)document.getElementById('okMsg').textContent='✓ '+done+' foto'+pl+' subida'+pl+' correctamente';
   showToast('✓ '+done+' foto'+pl+' lista'+pl+' · Ya aparece en la web');
 }
 
