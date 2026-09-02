@@ -640,42 +640,22 @@ function buildItem(src,cat,ti){
   // 1) Load static photos first
   PHOTOS.forEach(function(p){grid.appendChild(buildItem(p.img,p.cat,p.ti))});
 
-  // 2) Load dynamic photos from Cloudinary via tag
-  var tags=['cocinas','dormitorios','mesas','billares','galeria'];
-  tags.forEach(function(cat){
-    var url='https://res.cloudinary.com/'+CLOUD_NAME+'/image/list/'+cat+'.json';
-    // Use signed tag search via fetch with tag
+  // 2) Load dynamic photos from Cloudinary via tag listing
+  var cats=['cocinas','dormitorios','mesas','billares','galeria'];
+  cats.forEach(function(cat){
     fetch('https://res.cloudinary.com/'+CLOUD_NAME+'/image/list/'+cat+'.json')
-      .then(function(r){
-        if(!r.ok)throw new Error('no list');
-        return r.json();
-      })
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
       .then(function(data){
-        if(data.resources&&data.resources.length){
-          data.resources.forEach(function(img){
-            var src='https://res.cloudinary.com/'+CLOUD_NAME+'/image/upload/q_auto,f_auto,w_900/'+img.public_id;
-            var ti=img.public_id.split('/').pop().replace(/-|_/g,' ');
-            var item=buildItem(src,cat,ti);
-            grid.appendChild(item);
-            io.observe(item);
-          });
-        }
+        if(!data.resources||!data.resources.length)return;
+        data.resources.forEach(function(img){
+          var src='https://res.cloudinary.com/'+CLOUD_NAME+'/image/upload/v'+img.version+'/'+img.public_id+'.'+img.format;
+          var ti=img.public_id.split('/').pop().replace(/[-_]/g,' ');
+          var item=buildItem(src,cat,ti);
+          grid.appendChild(item);
+          io.observe(item);
+        });
       })
-      .catch(function(){
-        // fallback: try folder-based listing
-        fetch('https://res.cloudinary.com/'+CLOUD_NAME+'/image/list/eg_carpinteria_'+cat+'.json')
-          .then(function(r){return r.ok?r.json():null})
-          .then(function(data){
-            if(!data||!data.resources)return;
-            data.resources.forEach(function(img){
-              var src='https://res.cloudinary.com/'+CLOUD_NAME+'/image/upload/q_auto,f_auto,w_900/'+img.public_id;
-              var ti=img.public_id.split('/').pop().replace(/-|_/g,' ');
-              var item=buildItem(src,cat,ti);
-              grid.appendChild(item);
-              io.observe(item);
-            });
-          }).catch(function(){});
-      });
+      .catch(function(e){console.log('Cloudinary '+cat+':',e)});
   });
 })();
 
