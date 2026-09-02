@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EG Carpintería · Subir fotos</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#13100d;color:#f0ebe3;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.card{background:#1e1710;border:1px solid rgba(189,123,77,.2);border-radius:20px;padding:36px 32px;width:100%;max-width:420px;text-align:center}
+.logo{width:72px;height:72px;border-radius:50%;margin:0 auto 20px;border:2px solid rgba(189,123,77,.4)}
+h1{font-size:20px;font-weight:700;color:#f0ebe3;margin-bottom:6px}
+.sub{font-size:13px;color:rgba(240,235,227,.5);margin-bottom:28px}
+
+/* LOGIN */
+#loginBox{}
+.field{margin-bottom:14px;text-align:left}
+.field label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(240,235,227,.5);display:block;margin-bottom:7px}
+.field input{width:100%;background:#2a2018;border:1px solid rgba(189,123,77,.2);border-radius:10px;padding:13px 14px;font-size:15px;color:#f0ebe3;transition:border-color .3s}
+.field input:focus{outline:none;border-color:#bd7b4d}
+.btn{width:100%;background:#bd7b4d;color:#fff;border:none;border-radius:12px;padding:15px;font-size:14px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .3s;margin-top:6px}
+.btn:hover{background:#a5663a;transform:translateY(-1px)}
+.err{color:#e07070;font-size:13px;margin-top:10px;display:none}
+
+/* UPLOAD */
+#uploadBox{display:none}
+.drop{border:2px dashed rgba(189,123,77,.35);border-radius:16px;padding:32px 20px;margin-bottom:20px;cursor:pointer;transition:all .35s;position:relative}
+.drop:hover,.drop.over{border-color:#bd7b4d;background:rgba(189,123,77,.06)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop-icon{font-size:40px;margin-bottom:12px}
+.drop p{font-size:14px;color:rgba(240,235,227,.6);line-height:1.6}
+.drop p b{color:#bd7b4d}
+.preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.prev-item{aspect-ratio:1;border-radius:8px;overflow:hidden;position:relative;background:#2a2018}
+.prev-item img{width:100%;height:100%;object-fit:cover}
+.prev-item .rm{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.7);border:none;color:#fff;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cat-sel{width:100%;background:#2a2018;border:1px solid rgba(189,123,77,.2);border-radius:10px;padding:12px 14px;font-size:14px;color:#f0ebe3;margin-bottom:14px;appearance:none;cursor:pointer}
+.cat-sel:focus{outline:none;border-color:#bd7b4d}
+
+/* PROGRESS */
+.progress{display:none;margin-bottom:14px}
+.progress-bar{background:#2a2018;border-radius:30px;height:8px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#bd7b4d,#d4956a);border-radius:30px;width:0%;transition:width .3s}
+.progress-txt{font-size:12px;color:rgba(240,235,227,.5);margin-top:8px;text-align:center}
+
+/* SUCCESS */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#1a3a1f;border:1px solid #2d6b35;color:#7dd88a;padding:14px 24px;border-radius:12px;font-size:14px;font-weight:500;transition:transform .4s cubic-bezier(.16,1,.3,1);white-space:nowrap;z-index:99}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.uploaded-count{font-size:12px;color:rgba(240,235,227,.4);margin-top:8px}
+.logout{font-size:12px;color:rgba(240,235,227,.3);margin-top:20px;cursor:pointer;background:none;border:none;color:rgba(240,235,227,.3)}
+.logout:hover{color:rgba(240,235,227,.6)}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <img class="logo" src="https://res.cloudinary.com/udjq36s9/image/upload/eg_carpinteria/logo" onerror="this.style.display='none'" alt="EG">
+  <h1>EG Carpintería & Billares</h1>
+  <p class="sub">Panel de carga de fotos</p>
+
+  <!-- LOGIN -->
+  <div id="loginBox">
+    <div class="field">
+      <label>Contraseña</label>
+      <input type="password" id="pwdInput" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn" onclick="doLogin()">Ingresar</button>
+    <p class="err" id="loginErr">Contraseña incorrecta</p>
+  </div>
+
+  <!-- UPLOAD -->
+  <div id="uploadBox">
+    <div class="drop" id="dropZone">
+      <input type="file" id="fileInput" multiple accept="image/*">
+      <div class="drop-icon">📷</div>
+      <p>Tocá acá para elegir fotos<br><b>o arrastrá las imágenes</b></p>
+    </div>
+    <div class="preview-grid" id="previewGrid"></div>
+    <select class="cat-sel" id="catSel">
+      <option value="cocinas">Cocinas</option>
+      <option value="dormitorios">Dormitorios</option>
+      <option value="mesas">Mesas & Living</option>
+      <option value="billares">Billares</option>
+      <option value="galeria">General</option>
+    </select>
+    <div class="progress" id="progressWrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <p class="progress-txt" id="progressTxt">Subiendo...</p>
+    </div>
+    <button class="btn" id="uploadBtn" onclick="doUpload()" style="display:none">Subir fotos</button>
+    <p class="uploaded-count" id="uploadedCount"></p>
+    <button class="logout" onclick="doLogout()">Cerrar sesión</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var CLOUD = 'udjq36s9';
+var PRESET = 'eg_carpinteria_upload';
+var PWD = 'eg2024'; // ← cambiá esta contraseña
+
+var files = [];
+
+function doLogin(){
+  var v = document.getElementById('pwdInput').value;
+  if(v === PWD){
+    sessionStorage.setItem('eg_auth','1');
+    document.getElementById('loginBox').style.display='none';
+    document.getElementById('uploadBox').style.display='block';
+  } else {
+    document.getElementById('loginErr').style.display='block';
+    document.getElementById('pwdInput').value='';
+  }
+}
+
+function doLogout(){
+  sessionStorage.removeItem('eg_auth');
+  location.reload();
+}
+
+// auto-login if already authed
+if(sessionStorage.getItem('eg_auth')){
+  document.getElementById('loginBox').style.display='none';
+  document.getElementById('uploadBox').style.display='block';
+}
+
+// file input
+var fi = document.getElementById('fileInput');
+fi.addEventListener('change', function(){addFiles(this.files)});
+
+// drag & drop
+var dz = document.getElementById('dropZone');
+dz.addEventListener('dragover', function(e){e.preventDefault();dz.classList.add('over')});
+dz.addEventListener('dragleave', function(){dz.classList.remove('over')});
+dz.addEventListener('drop', function(e){e.preventDefault();dz.classList.remove('over');addFiles(e.dataTransfer.files)});
+
+function addFiles(newFiles){
+  Array.prototype.forEach.call(newFiles, function(f){
+    if(!f.type.startsWith('image/'))return;
+    files.push(f);
+    var idx = files.length-1;
+    var reader = new FileReader();
+    reader.onload = function(e){
+      var grid = document.getElementById('previewGrid');
+      var div = document.createElement('div');div.className='prev-item';div.id='prev-'+idx;
+      div.innerHTML='<img src="'+e.target.result+'"><button class="rm" onclick="removeFile('+idx+')">×</button>';
+      grid.appendChild(div);
+    };
+    reader.readAsDataURL(f);
+  });
+  updateBtn();
+}
+
+function removeFile(idx){
+  files[idx]=null;
+  var el=document.getElementById('prev-'+idx);if(el)el.remove();
+  updateBtn();
+}
+
+function updateBtn(){
+  var valid=files.filter(function(f){return f!==null});
+  document.getElementById('uploadBtn').style.display=valid.length>0?'block':'none';
+  document.getElementById('uploadBtn').textContent='Subir '+valid.length+' foto'+(valid.length!==1?'s':'');
+}
+
+async function doUpload(){
+  var valid=files.filter(function(f){return f!==null});
+  if(!valid.length)return;
+  var cat=document.getElementById('catSel').value;
+  document.getElementById('uploadBtn').style.display='none';
+  document.getElementById('progressWrap').style.display='block';
+  var done=0;
+  for(var i=0;i<valid.length;i++){
+    var fd=new FormData();
+    fd.append('file',valid[i]);
+    fd.append('upload_preset',PRESET);
+    fd.append('folder','eg_carpinteria/'+cat);
+    fd.append('tags','galeria,'+cat);
+    try{
+      var r=await fetch('https://api.cloudinary.com/v1_1/'+CLOUD+'/image/upload',{method:'POST',body:fd});
+      await r.json();
+      done++;
+      var pct=Math.round(done/valid.length*100);
+      document.getElementById('progressFill').style.width=pct+'%';
+      document.getElementById('progressTxt').textContent='Subiendo '+done+' de '+valid.length+'...';
+    }catch(e){console.error(e)}
+  }
+  document.getElementById('progressWrap').style.display='none';
+  document.getElementById('previewGrid').innerHTML='';
+  files=[];
+  updateBtn();
+  document.getElementById('uploadedCount').textContent='✓ '+done+' foto'+(done!==1?'s':'')+' subida'+(done!==1?'s':'')+' correctamente';
+  showToast('✓ '+done+' foto'+(done!==1?'s':'')+' subida'+(done!==1?'s')+' · Ya aparecen en la web');
+}
+
+function showToast(msg){
+  var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show')},4000);
+}
+</script>
+</body>
+</html>
