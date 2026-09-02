@@ -190,8 +190,9 @@ async function doUpload(){
   document.getElementById('previewGrid').innerHTML='';
   files=[];
   updateBtn();
-  document.getElementById('uploadedCount').textContent='✓ '+done+' foto'+(done!==1?'s':'')+' subida'+(done!==1?'s':'')+' correctamente';
-  showToast('✓ '+done+' foto'+(done!==1?'s':'')+' subida'+(done!==1?'s')+' · Ya aparecen en la web');
+  var plural=done!==1?'s':'';
+  document.getElementById('uploadedCount').textContent='✓ '+done+' foto'+plural+' subida'+plural+' correctamente';
+  showToast('✓ '+done+' foto'+plural+' subida'+plural+' · Ya aparecen en la web');
 }
 
 function showToast(msg){
