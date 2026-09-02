@@ -476,8 +476,9 @@ footer{background:var(--espresso2);color:rgba(244,238,227,.5);padding:56px 0 28p
       <button class="filt active" data-f="all">Todos</button>
       <button class="filt" data-f="cocinas">Cocinas</button>
       <button class="filt" data-f="dormitorios">Dormitorios</button>
-      <button class="filt" data-f="mesas">Mesas & Living</button>
+      <button class="filt" data-f="mesas">Living</button>
       <button class="filt" data-f="billares">Billares</button>
+      <button class="filt" data-f="hierro">Hierro &amp; Madera</button>
     </div>
     <div class="masonry" id="grid"></div>
   </div>
@@ -627,7 +628,7 @@ var HERO_SLIDES=[{"src": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wB
 
 /* BUILD GALLERY */
 var CLOUD_NAME='udjq36s9';
-var CATLBL_MAP={cocinas:"Cocinas",dormitorios:"Dormitorios",mesas:"Mesas & Living",billares:"Billares",galeria:"Portfolio"};
+var CATLBL_MAP={cocinas:"Cocinas",dormitorios:"Dormitorios",mesas:"Living",billares:"Billares",hierro:"Hierro & Madera",galeria:"Portfolio"};
 
 function buildItem(src,cat,ti){
   var d=document.createElement('div');d.className='gitem';d.dataset.cat=cat;d.dataset.src=src;d.dataset.cap=ti;
@@ -641,7 +642,7 @@ function buildItem(src,cat,ti){
   PHOTOS.forEach(function(p){grid.appendChild(buildItem(p.img,p.cat,p.ti))});
 
   // 2) Load dynamic photos from Cloudinary via tag listing
-  var cats=['cocinas','dormitorios','mesas','billares','galeria'];
+  var cats=['cocinas','dormitorios','mesas','billares','hierro','galeria'];
   cats.forEach(function(cat){
     fetch('https://res.cloudinary.com/'+CLOUD_NAME+'/image/list/'+cat+'.json')
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
