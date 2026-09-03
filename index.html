@@ -632,7 +632,7 @@ var CATLBL_MAP={cocinas:"Cocinas",dormitorios:"Dormitorios",mesas:"Living",billa
 
 function buildItem(src,cat,ti){
   var d=document.createElement('div');d.className='gitem';d.dataset.cat=cat;d.dataset.src=src;d.dataset.cap=ti;
-  d.innerHTML='<img src="'+src+'" alt="'+ti+'" loading="lazy"><div class="gitem-ov"><div class="gzoom"><svg width="14" height="14" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div><div class="gcat">'+(CATLBL_MAP[cat]||cat)+'</div><div class="gtit">'+ti+'</div></div>';
+  d.innerHTML='<img src="'+src+'" alt="'+ti+'" loading="lazy"><div class="gitem-ov"><div class="gzoom"><svg width="14" height="14" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div><div class="gcat">'+(CATLBL_MAP[cat]||cat)+'</div></div>';
   return d;
 }
 
